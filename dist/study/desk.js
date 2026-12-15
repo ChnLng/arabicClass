@@ -162,10 +162,26 @@ const defs='du pain/le pain|une eau/l’eau|un bureau/le bureau|une fille/la fil
 let w=words.find(w=>stripArabic(w.arabic)===x),a=w.arabic,s='تثدذرزسشصضطظلن'.includes(x[0]),b=s?'ال'+a[0]+'ّ'+a.slice(1):'الْ'+a
 add('冠词',defs[i]+' · '+w.zh,'泛指 '+say(a+'ٌ')+' → 特指 '+say(b+'ُ')+'<p>'+(s?'太阳字母，ل 不发音，首辅音读两拍。':'月亮字母，读出 ل。')+(i===0?'du pain 表示一些面包。':i===1?'水通常说 de l’eau，une eau 可指一种水。':i===11?'法语复数常对应阿语单数，也可说 '+say('الْعُطَل'):'')+'</p>')
 })
+const radicals='درس سمع سمح قبل طلب سأل عمل فعل شري بقي مشي سلم خدم جيء رأي كتب رود قرأ حبب فهم ذهب وصل نظر شرب كون قول صعد عرف لعب درس صبب طبخ خبر دخل حجج كرر زور سحب خرج دخل كلم كفي وجد'.split(' ')
+const personNote=['我，男女同形','你（男），现在式与她同形','你（女），现在式注意 ي 和 ن','他，过去式用基本形','她，过去式的 تْ 不读元音','我们，男女同形','你俩，男女共用','他俩或一男一女','她俩，注意现在式开头 ت','你们，男性或混合','你们，女性','他们，男性或混合','她们，注意 نَ']
+function colorVerb(word,i,j){
+ const letters=word.match(/[ء-ي][\u064b-\u065f]*/g)
+ const end=(j?[0,0,2,0,0,0,2,2,2,2,1,2,1]:[1,1,1,0,1,2,3,1,2,2,2,2,1])[i]
+ const fused=word.endsWith('آ')&&i===7&&!j
+ const start=j?letters.shift():'',tail=end&&!fused?letters.splice(-end).join(''):''
+ const hint=[start?'前 '+start+'ـ':'',tail?'尾 ـ'+tail:fused?'末尾合写 آ':j?'无附加字母':'基本形'].filter(Boolean).join(' · ')
+ return '<button class="say morph" data-speak="'+word+'"><bdi dir="rtl" lang="ar"><span class="pre">'+start+'</span>'+letters.join('')+'<span class="suf">'+tail+'</span></bdi> <small>🔊</small></button><div class="parts">'+hint+'</div>'
+}
+function grammar(v){
+ const root=radicals[V.indexOf(v)]
+ const [a,b,c]=v[2].split(' ')
+ let note=c?'词干也会变。对照「他」'+conjug(v,3)[0]+' 和「我」'+conjug(v,0)[0]+'，再看「她们」'+conjug(v,12)[1]+'。':/[ىي]$/.test(a)?'末尾弱字母会变形或省略，注意「我、她、他们」的区别。':root==='وصل'||root==='وجد'?'现在式省去词根开头的 و。':'词干里的元音和派生字母也属于词干，不全是人称标记。'
+ return '<div class="verbkey">词根 <bdi dir="rtl">'+[...root].join(' ')+'</bdi>　<span class="pre">蓝色前缀</span> · 深色词干 · <span class="suf">橙色词尾</span><p>'+note+' 过去式先看尾，现在式看首尾。直陈式末尾的 ُ 本身不表示人称。点整词听读。</p></div>'
+}
 for(let v of V){
-let lines=people.map((p,i)=>[p+' '+say(pron[i]),...conjug(v,i).map(say)])
+let lines=people.map((p,i)=>[say(pron[i])+'<div class="parts">'+personNote[i]+'</div>',...conjug(v,i).map((w,j)=>colorVerb(w,i,j))])
 let example=v[3]?'<p>'+v[3]+' '+(v[3].startsWith('j')&&!v[3].includes(' / ')?say(conjug(v,0)[/ai |suis |étais/.test(v[3])?0:1]):v[3].startsWith('il a ')?say(conjug(v,3)[0]):'')+'</p>':''
-add('动词',v[0]+' · '+v[1],say(conjug(v,3)[0])+' → '+say(conjug(v,3)[1])+example,collapse('展开全部人称 · 过去 / 现在','<p>第一人称不分男女。比较你（男）的 ـتَ 和你（女）的 ـتِ。双数用于两个人，♂ 复数也用于混合群体。</p>'+table(['主语','过去式','现在式'],lines)),lines.flat().join(' '))
+add('动词',v[0]+' · '+v[1],say(conjug(v,3)[0])+' → '+say(conjug(v,3)[1])+example,collapse('展开全部人称 · 过去 / 现在',grammar(v)+table(['主语','过去式','现在式'],lines)),lines.flat().join(' '))
 }
 function own(a,i){
 if(a==='عِنْد'||a==='عِنْدَ')return i?'عِنْدَ'+'- كَ كِ هُ هَا نَا كُمَا هُمَا هُمَا كُمْ كُنَّ هُمْ هُنَّ'.split(' ')[i]:'عِنْدِي';let stem=a.replace(/ة$/,'ت').replace(/ى$/,'ا').replace(/ٍ$/,'ي')
