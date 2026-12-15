@@ -9,6 +9,7 @@
   function localize(){const t=labels[lang];$('gate-title').innerHTML=t.title;$('gate-subtitle').textContent=t.subtitle;$('gate-label').textContent=t.label;$('gate-open').textContent=t.open;$('gate-lang').textContent=t.other;document.documentElement.lang=lang}
   function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.body.append(s)})}
   async function unlock(){
+    if(new URLSearchParams(location.search).get('open')==='study'){location.replace('./study/');return}
     $('access-gate').classList.add('hidden');$('learning-app').classList.remove('hidden');
     await loadScript('vocab.js');await loadScript('learning.js');await loadScript('app.js');
   }

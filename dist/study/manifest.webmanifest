@@ -1,0 +1,13 @@
+{
+  "name": "阿拉伯语词根记忆",
+  "short_name": "阿语记忆",
+  "description": "初学者阿拉伯语离线词根记忆卡",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#16324f",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

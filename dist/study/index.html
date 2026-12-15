@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <script>if(sessionStorage.getItem('huruf-access')!=='yes')location.replace('../?open=study')</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#16324f" />
+    <meta name="description" content="离线阿拉伯语（现代标准语）词根记忆卡" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>阿拉伯语考试冲刺</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="../" style="color:#145550">← 课堂</a>
+      <div class="brand"><span class="brand-mark">ع</span><span>阿拉伯语考试冲刺</span></div>
+      <button class="quiet-button" id="installButton" hidden>安装到主屏幕</button>
+    </header>
+
+    <main>
+      <section hidden style="display:none" class="hero" aria-labelledby="pageTitle">
+        <p class="eyebrow">考试冲刺 · 离线可用 · 词根网络</p>
+        <h1 id="pageTitle">考前冲刺：先抓规律，再刷全量。</h1>
+        <p>先用性数、词根和动词人称把词汇压缩成规律；再用高频主动回忆反复刷到会。不会的词会自动更常出现。</p>
+        <div class="hero-actions">
+          <button class="primary-button" data-view="cram">启动考试冲刺</button>
+          <button class="secondary-button" data-view="rules">先看语法规律</button>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="学习模式">
+        <button class="tab active" data-view="desk">对照速记</button><button class="tab" data-view="cram">冲刺模式</button>
+        <button class="tab" data-view="today">间隔复习</button>
+        <button class="tab" data-view="learn">认识词汇</button>
+        <button class="tab" data-view="write">逐字读写</button>
+        <button class="tab" data-view="quiz">回忆测验</button>
+        <button class="tab" data-view="rules">规律地图</button>
+      </nav>
+
+      <section class="view active-view" id="desk"><div class="banner"><span>دَفْتَرِي　 /　我的阿语笔记</span><h2>把相似的词，放在一起记。</h2><input id="find" type="search" placeholder="查法语、中文、阿语或数字　如 j’ai vu"></div><div id="kinds"></div><p id="guide"></p><div id="results"></div></section>
+<section id="cram" class="view" aria-labelledby="cramTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">考前模式 · 先分组再混刷</p><h2 id="cramTitle">你的冲刺路线</h2></div>
+          <span class="counter" id="cramDeadline"></span>
+        </div>
+        <div class="cram-plan" id="cramPlan"></div>
+        <div class="cram-card" id="cramCard"></div>
+        <div class="review-actions" id="cramActions"></div>
+      </section>
+
+      <section id="today" class="view" aria-labelledby="todayTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">错词优先 · 完成一轮即可</p><h2 id="todayTitle">间隔复习</h2></div>
+          <span class="counter" id="todayCounter"></span>
+        </div>
+        <p class="guide">每张卡先遮住答案，自己说出来；之后按“忘了”或“记住”安排下次复习。冲刺时请优先使用上面的“冲刺模式”。</p>
+        <div class="flashcard" id="todayCard"></div>
+        <div class="review-actions" id="reviewActions">
+          <button class="forget-button" id="forgetButton">还不熟 · 明天再来</button>
+          <button class="know-button" id="knowButton">记住了 · 延后复习</button>
+        </div>
+      </section>
+
+      <section id="learn" class="view" aria-labelledby="learnTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">按主题和词根找联系</p><h2 id="learnTitle">全部词汇</h2></div>
+          <span class="counter" id="wordCount"></span>
+        </div>
+        <div class="filters" id="filters"></div>
+        <label class="search"><span>搜索（中文、法语、阿拉伯语或转写）</span><input id="searchInput" type="search" placeholder="例如：学生 / étudiant / طالب" /></label>
+        <div class="word-grid" id="wordGrid"></div>
+      </section>
+
+      <section id="write" class="view" aria-labelledby="writeTitle">
+        <div class="section-heading"><div><p class="eyebrow">从右往左 · 一个字母一个字母</p><h2 id="writeTitle">逐字读写</h2></div></div>
+        <p class="guide">阿拉伯语通常从右向左写。先点一个词，听完整读音，再按字母次序观察它们怎样连写。</p>
+        <div class="writer-layout">
+          <label class="word-picker">选择词汇<select id="wordPicker"></select></label>
+          <article class="writing-card" id="writingCard"></article>
+        </div>
+        <details class="letter-sheet"><summary>打开字母发音与连写表（28 个基本字母）</summary><div id="alphabetGrid" class="alphabet-grid"></div></details>
+      </section>
+
+      <section id="quiz" class="view" aria-labelledby="quizTitle">
+        <div class="section-heading"><div><p class="eyebrow">主动回忆比反复看更牢</p><h2 id="quizTitle">看中文，想阿拉伯语</h2></div><span class="counter" id="quizProgress"></span></div>
+        <div class="quiz-card" id="quizCard"></div>
+      </section>
+
+      <section id="rules" class="view" aria-labelledby="rulesTitle">
+        <div class="section-heading"><div><p class="eyebrow">来自复习讲义的核心方法</p><h2 id="rulesTitle">先记 5 条，再记词</h2></div></div>
+        <div class="rule-list">
+          <article><span>1</span><div><h3>三辅音词根像一棵树</h3><p>词根通常由 3 个辅音组成，承载核心意思。例：د ر س = 学习；دَرَسَ“他学习了”、دَرْس“课”、دَرَّسَ“他教”。见到相同的骨架，就把它们连成一家。</p></div></article>
+          <article><span>2</span><div><h3>词尾 ة 常是阴性标记</h3><p>例如 طَالِب（男学生）→ طَالِبَة（女学生）；حَبِيب（亲爱的，男）→ حَبِيبَة（亲爱的，女）。先找词尾的小圆点。</p></div></article>
+          <article><span>3</span><div><h3>“我的”粘在词尾</h3><p>ـي = 我的：عَمّ“叔叔”→ عَمّي“我叔叔”；يَد“手”→ يَدي“我的手”。不要把它当成单独的词。</p></div></article>
+          <article><span>4</span><div><h3>动词：词根不跑，元音和结尾会变</h3><p>过去时“他”常像 فَعَلَ，现在时常像 يَفْعَلُ。第一人称过去时常在“他”的过去式后加 ـتُ：دَرَسَ → دَرَسْتُ（我学习了）。</p></div></article>
+          <article><span>5</span><div><h3>派生式会加上“使、加强”的意思</h3><p>第二式常加重中间辅音：دَرَّسَ“教”；第四式常在前面加 أ：أَدْخَلَ“使进入”、أَخْبَرَ“告知”。先看骨架是否多了东西。</p></div></article>
+        </div>
+        <h3 class="subheading">最值得连起来记的词根家庭</h3>
+        <div class="family-grid" id="familyGrid"></div>
+        <h3 class="subheading">动词人称与时态：先看骨架，再看人称</h3>
+        <p class="guide">过去时主要看结尾（ـتُ、ـتَ、ـتِ、ـتْ、ـنَا）；现在时主要看开头（أـ、تـ、يـ、نـ）。</p>
+        <div class="verb-grid" id="verbGrid"></div>
+      </section>
+    </main>
+
+    <footer>离线学习数据只保存在此设备。语音使用设备已安装的阿拉伯语朗读声音。</footer>
+    <script src="app.js"></script><script src="desk.js"></script>
+  </body>
+</html>
