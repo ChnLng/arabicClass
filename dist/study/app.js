@@ -357,7 +357,22 @@ function stripArabic(value) { return value.replace(/[\u064B-\u065F\u0670]/g, '')
 function uniqueLetters(value) {
   return [...stripArabic(value)].filter(char => byLetter[aliases[char] || char]);
 }
+// Speech-only spelling for isolated vocabulary, not display or storage keys.
+function isolatedVocabularySpeech(text) {
+  const adverb = /[ً]/u;
+  const token = text.trim().normalize('NFC');
+  if (!/^[\u0621-\u063A\u0641-\u064A\u064B-\u0652\u0670]+$/u.test(token)
+      || [...token.replace(/\p{M}/gu, '')].length < 2 || adverb.test(token)) return text;
+
+  const [, stem, lastLetter, marks] = token.match(/^(.*)([\u0621-\u063A\u0641-\u064A])([\u064B-\u0652\u0670]*)$/u) || [];
+  if (!lastLetter) return text;
+  if (/[َُِٰ]/u.test(marks)) return text; // A supplied final vowel may teach a verb form.
+  if (lastLetter === 'ة') return stem.replace(/َ$/u, '') + 'َهْ';
+  if ('اآوىي'.includes(lastLetter)) return text; // Keep possible long vowels.
+  return stem + lastLetter + (marks.includes('ّ') ? 'ّ' : '') + 'ْ';
+}
 function speak(text, slow = false) {
+  text = isolatedVocabularySpeech(text);
   if (window.ArabeNative && typeof window.ArabeNative.speak === 'function') {
     window.ArabeNative.speak(text);
     return;
