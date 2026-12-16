@@ -328,6 +328,54 @@ for(const [fr,zh,ar,latin,group,category] of [
   practicePins.push(w)
 }
 window.examPins=[...new Map(practicePins.map(w=>[w.arabic,w])).values()]
+const ride = W('prendre un moyen de transport (il a pris)', '他乘坐了（交通工具）', 'رَكِبَ', 'rakiba', '动词', 'ر ك ب')
+const rideTitle = 'prendre un moyen de transport · 乘坐'
+pins.push({k:'★ 重点',group:'动词',w:ride,title:rideTitle,
+  key:norm(rideTitle+' rakiba رَكِبَ يَرْكَبُ prendre le train'),
+  body:'<p>他乘坐了 '+say(ride.arabic)+' rakiba</p><p>他乘坐／正在乘坐 '+say('يَرْكَبُ')+' yarkabu</p><p>他坐了火车 '+say('رَكِبَ الْقِطَارَ')+'</p>',more:''})
+if(!words.some(w=>w.arabic===ride.arabic)) words.push(ride)
+window.examPins.push(ride)
+
+const orangePin = pins.find(r=>r.w?.fr==='jus d’orange')
+if(orangePin){
+  const orange = W('jus d’orange','橙汁','عَصِيرُ بُرْتُقَال','ʿaṣīru burtuqāl','重点')
+  orange.audio = 'عَصِيرُ بُرْتُقَالْ'
+  window.examPins[window.examPins.indexOf(orangePin.w)]=orange
+  Object.assign(orangePin,{w:orange,key:orangePin.key+norm(orange.arabic+' '+orange.latin),
+    body:'<button class="say" lang="ar" dir="rtl" data-speak="'+orange.audio+'">'+orange.arabic+' <small>🔊</small></button> <b class="reading">'+orange.latin+'</b><p>不带定冠词；词卡按停顿读。</p>'})
+}
+
+$('desk').insertAdjacentHTML('beforebegin','<section id="priorityQuiz" class="view" aria-labelledby="priorityQuizTitle"><div class="section-heading"><div><p class="eyebrow">只从置顶重点抽题</p><h2 id="priorityQuizTitle">重点词汇测试</h2></div><span class="counter" id="priorityQuizCount"></span></div><div class="quiz-card" id="priorityQuizCard"></div><button type="button" class="secondary-button" data-view="desk">返回对照速记</button></section>')
+$('kinds').insertAdjacentHTML('afterend','<button type="button" class="primary-button" id="priorityQuizStart">★ 开始重点词测试</button>')
+let priorityRound=[], priorityMissed=[], priorityAt=0
+function startPriorityQuiz(pool) {
+  priorityRound=shuffle(pool)
+  priorityMissed=[]
+  priorityAt=0
+  switchView('priorityQuiz')
+  drawPriorityQuiz(false)
+}
+function drawPriorityQuiz(revealed) {
+  const size=priorityRound.length, card=$('priorityQuizCard'), word=priorityRound[priorityAt]
+  $('priorityQuizCount').textContent=Math.min(priorityAt+1,size)+' / '+size
+  card.innerHTML=word
+    ? '<div class="quiz-prompt">'+word.fr+'</div><p class="memory">'+word.zh+' · 先说出阿语，再对答案。</p>'+
+      (revealed ? '<div class="quiz-answer"><div class="arabic" dir="rtl" lang="ar">'+word.arabic+'</div><div class="latin">'+word.latin+'</div>'+audioButton(word.audio||word.arabic)+'</div><div class="quiz-buttons"><button type="button" class="forget-button" data-priority-action="miss">没想起来</button><button type="button" class="know-button" data-priority-action="known">答对了</button></div>' : '<button type="button" class="primary-button" data-priority-action="reveal">显示答案</button>')
+    : '<div class="quiz-prompt">本轮记住 '+(size-priorityMissed.length)+' / '+size+'</div><div class="quiz-buttons">'+
+      (priorityMissed.length ? '<button type="button" class="primary-button" data-priority-action="retry">只重测错词</button>' : '')+
+      '<button type="button" class="secondary-button" data-priority-action="restart">重测全部重点</button></div>'
+}
+$('priorityQuizStart').addEventListener('click',()=>startPriorityQuiz(window.examPins))
+$('priorityQuizCard').addEventListener('click',event=>{
+  const action=event.target.closest('[data-priority-action]')?.dataset.priorityAction
+  if(action==='retry') return startPriorityQuiz(priorityMissed)
+  if(action==='restart') return startPriorityQuiz(window.examPins)
+  if(action==='reveal') return drawPriorityQuiz(true)
+  if(!['miss','known'].includes(action)||!priorityRound[priorityAt]) return
+  if(action==='miss') priorityMissed.push(priorityRound[priorityAt])
+  priorityAt++
+  drawPriorityQuiz(false)
+})
 rows.unshift(...pins)
 cats.unshift('★ 重点')
 cat=cats[0]
