@@ -307,7 +307,27 @@ for(const [i,fr,zh,ar,latin,first,tip] of [
  r.body+='<p>现在 · '+fr+'</p>'+say(ar)+' <b class="reading">'+latin+'</b><p>我（过去） '+say(first)+'</p><p>'+tip+'</p>'
  r.now=W(fr,zh,ar,latin,'动词','',tip)
 }
-window.examPins=pins.filter(r=>r.group!=='待确认').flatMap(r=>r.now?[r.w,r.now]:[r.w])
+const practicePins = pins.filter(r=>r.group!=='待确认').flatMap(r=>r.now?[r.w,r.now]:[r.w])
+function groupVerb(heading, labels) {
+  const members = labels.map(label=>pins.find(r=>r.w?.fr===label))
+  const [first,...rest] = members
+  if(members.some(r=>!r)) return
+  const body = members.map(r=>'<p><b>'+r.title+'</b></p>'+r.body).join('')
+  pins[pins.indexOf(first)] = {...first,title:heading,key:norm(heading)+members.map(r=>r.key).join(''),body,more:first.more}
+  for(const r of rest) pins.splice(pins.indexOf(r),1)
+}
+groupVerb('visiter / rendre visite à · 参观／拜访',['il a visité','il visite'])
+groupVerb('boire · 喝',['boire','j’ai bu'])
+groupVerb('faire · 做',['faire / il a fait','tu as fait (M)'])
+for(const [fr,zh,ar,latin,group,category] of [
+  ['dans','在……里','فِي','fī','介词','介词'],
+  ['restaurant','餐馆','مَطْعَم','maṭʿam','名词','地点']
+]){
+  const w = words.find(entry=>entry.arabic===ar)||W(fr,zh,ar,latin,category)
+  pins.push({k:'★ 重点',group,w,title:fr+' · '+zh,key:norm(fr+zh+ar+latin),body:say(ar)+' <b class="reading">'+latin+'</b>',more:''})
+  practicePins.push(w)
+}
+window.examPins=[...new Map(practicePins.map(w=>[w.arabic,w])).values()]
 rows.unshift(...pins)
 cats.unshift('★ 重点')
 cat=cats[0]
